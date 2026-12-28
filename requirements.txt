@@ -1,0 +1,13 @@
+dash
+dash-cytoscape
+pydeck
+shapely
+numpy
+requests
+pandas
+networkx
+reportlab
+neo4j
+searoute
+gunicorn
+plotly
