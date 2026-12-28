@@ -65,7 +65,7 @@ def health():
         with driver().session(database=database_name()) as session:
             record = session.run(
                 "MATCH (p:Port) WITH count(p) AS ports "
-                "MATCH ()-[r:ROUTE_TO]->() "
+                "OPTIONAL MATCH ()-[r:ROUTE_TO]->() "
                 "RETURN ports, count(r) AS routes"
             ).single()
         return {
@@ -125,7 +125,7 @@ def sync_graph(x_sync_token: str | None = Header(default=None)):
             )
             counts = session.run(
                 "MATCH (p:Port) WITH count(p) AS ports "
-                "MATCH ()-[r:ROUTE_TO]->() "
+                "OPTIONAL MATCH ()-[r:ROUTE_TO]->() "
                 "RETURN ports, count(r) AS routes"
             ).single()
         return {
@@ -149,9 +149,11 @@ def read_graph(
             nodes = list(session.run(
                 f"MATCH (p:Port {{id: $center}}) "
                 f"OPTIONAL MATCH (p)-[:ROUTE_TO*1..{upper}]-(q:Port) "
-                "WITH collect(DISTINCT q) + collect(DISTINCT p) AS ns "
+                "WITH collect(DISTINCT q) + collect(DISTINCT p) AS ports "
+                "UNWIND ports AS port OPTIONAL MATCH (port)-[:LOCATED_IN]->(country:Country) "
+                "WITH collect(DISTINCT port) + collect(DISTINCT country) AS ns "
                 "UNWIND ns AS n RETURN DISTINCT labels(n) AS labels, properties(n) AS properties "
-                "LIMIT 140",
+                "LIMIT 180",
                 center=center,
             ))
             edges = list(session.run(
