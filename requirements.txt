@@ -11,3 +11,5 @@ neo4j
 searoute
 gunicorn
 plotly
+fastapi
+uvicorn[standard]
