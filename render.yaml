@@ -1,6 +1,8 @@
 services:
   - type: web
     name: medmar
-    runtime: static
-    buildCommand: mkdir -p public && cp medmar.html public/index.html
-    staticPublishPath: ./public
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
