@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from neo4j import GraphDatabase
 from neo4j.exceptions import Neo4jError
 
@@ -50,7 +50,11 @@ def database_name() -> str:
 def home():
     if not APP_FILE.exists():
         raise HTTPException(status_code=404, detail="medmar.html introuvable.")
-    return FileResponse(APP_FILE, media_type="text/html")
+    html = APP_FILE.read_text(encoding="utf-8")
+    tag = '<script src="/neo4j-client.js" defer></script>'
+    if tag not in html:
+        html = html.replace("</body>", tag + "</body>")
+    return HTMLResponse(html)
 
 
 @app.get("/api/health")
@@ -177,3 +181,11 @@ def close_driver():
     if _driver is not None:
         _driver.close()
         _driver = None
+
+ 
+@app.get("/neo4j-client.js")
+def neo4j_client():
+    path = ROOT / "neo4j-client.js"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Client Neo4j introuvable.")
+    return FileResponse(path, media_type="application/javascript")
